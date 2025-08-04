@@ -20,70 +20,83 @@ Troubleshoot and resolve an Active Directory account lockout issue by identifyin
 
 <hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
   
-### Step 1: User Report: Password Expired
+### Step 1: Login Failure Reported by User
 
-A user reports they are unable to log in. The system returns a message: "Your password has expired." This is a common issue caused by Active Directory account settings where the password expiration policy is enforced.<br>
-<br>
-- User is locked out due to an expired password.
-- Password expiration policy is active on the domain.
-- Begin by verifying the user's AD account status.<br>
-<br>
-<img src="https://github.com/user-attachments/assets/5c8d285d-da6e-4070-b688-6278e5b0c267" width="1000"><br>
-<br>
+User reports they are unable to sign in and receive the following error:<br>
 
-<hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
-
-### Step 2: Launch Active Directory Users and Computers
-
-Open Server Manager → go to Tools → select Active Directory Users and Computers. Once launched, go to the top menu and select View → Advanced Features.<br>
+“The referenced account is currently locked out and may not be logged on to.”<br>
 <br>
-- Accesses full administrative controls and advanced tabs.
-- Enables visibility into additional tabs like "Attribute Editor & Object" which are essential for diagnosing account issues.
-- Allows discovery of the user’s full OU path and hidden attributes.<br>
+This commonly happens due to multiple failed login attempts caused by saved credentials on devices, mapped network drives, or background services repeatedly trying to authenticate.<br>
 <br>
-<img src="https://github.com/user-attachments/assets/9ca3f486-72f6-4d6c-ac79-b6c3710bf6fc" width="1000"><br>
+- User’s account is locked due to multiple failed authentication attempts
+- Password was entered incorrectly too many times, often by background processes
+- Investigate potential causes including saved passwords on other systems or devices<br>
 <br>
-<img src="https://github.com/user-attachments/assets/ef4f3f58-73ca-4db0-9071-8bf2f108be73" width="1000"><br>
-
-<hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
-
-### Step 3: Locate User in OU and Review Attribute Editor
-Now that you have the full path to the user account, navigate back to Active Directory Users and Computers and expand the correct Organizational Unit. In this case, go to the Engineering OU and locate Peter Parker.
-Double-click on the user account to open Properties, then go to the Attribute Editor tab. Within the Attribute Editor, scroll to find the account Expires attribute.<br>
-<br>
-It shows the account expired on 8/1/2025, which is 3 days ago—confirming this is the cause of the login failure.<br>
-Note: The Attribute Editor tab is only accessible when viewing a user object directly from the Active Directory Users and Computers console. It will not appear if accessed through the "Find Users, Contacts, and Groups" search tool.
-<br>
-- Located the user account directly in the correct OU and reviewed expiration details.
-- The Attribute Editor provides granular user account settings required to verify expiration.
-- Accessing the user through the correct OU view ensures all advanced tabs, including Attribute Editor, are visible.<br>
-<br>
-<img src="https://github.com/user-attachments/assets/eafcb768-3dee-456c-9347-12196c225a6b" width="1000"><br>
+<img src="https://github.com/user-attachments/assets/01c80fde-243c-4f33-8026-3ad4e1e73307" width="1000"><br>
 <br>
 
 <hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
 
-### Step 4: Update Expired Account to Never Expire
-In the Account tab of the user's properties, update the account settings:<br>
+### Step 2: Locate User in Active Directory
+
+Launch Active Directory Users and Computers from Server Manager. Ensure Advanced Features is enabled from the "View" tab.
+Search the user (e.g., Bucky Barnes) in the directory and go to Properties > Object tab to find the user's OU path.<br>
 <br>
-- Uncheck "Account expires"
-- Select "Never"
+- Find the user’s exact OU location in AD
+- AD may have multiple OUs; exact path is needed to manage the account
+- Enable Advanced Features, then use Properties > Object to view the path<br>
 <br>
-Peter Parker is now a full-time employee, and his account should not expire.
-- Changed account expiration policy to “Never”.
-- Ensures the user maintains uninterrupted access as a full-time employee.
-- Prevents future expiration without disabling password expiration policy across the domain.<br>
+<img src="https://github.com/user-attachments/assets/7acfc6d4-6893-4746-a23b-da2e222587cc" width="1000"><br>
+
+
+<hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
+
+### Step 3: Reset User Password
+Navigate to the user's OU (e.g., Management > Bucky Barnes).<br>
 <br>
-<img src="https://github.com/user-attachments/assets/6ce505e9-ef62-40c7-8c15-69a7308fd129" width="1000"><br>
+Right-click the user, select All Tasks > Reset Password, assign a temporary password, and unlock account.<br>
+<br>
+<br>
+- Reset the locked account with a temporary password
+- Allows user to regain access after account lockout
+- Right-click user > Reset Password > enter and confirm new password<br>
+<br>
+<img src="https://github.com/user-attachments/assets/c8fd1961-dfd9-4175-9932-050f57433e59" width="1000"><br>
+<br>
+<br>
+<img src="https://github.com/user-attachments/assets/70b989ff-f49b-4e41-9558-cb56ab6c81be" width="1000"><br>
+<br>
+
+<hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
+
+### Step 4: Force User to Change Password at Next Login
+In the Account tab of the user's properties, check the box for User must change password at next logon.<br>
+<br>
+- Enforce password change upon next login
+- Encourages strong, personalized password creation
+- Set policy in Account tab of AD user properties<br>
+<br>
+<img src="https://github.com/user-attachments/assets/7607c046-66e9-487d-8fd8-7052dbf37bcf" width="1000"><br>
 <br>
 <hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
 
-### Step 5: Verify User Access
-Have the user log in again. The account now works as expected. No more password expiration errors.<br>
+### Step 5: User Creates New Secure Password
+User logs in with the temporary password and is prompted to set a new one. Ensure password policy is enforced for strength.<br>
 <br>
-- User regains access.
-- Proper administrative troubleshooting resolved the issue.
-- The fix was targeted, using directory attribute adjustments, not a global policy change.<br>
+- User sets their own new password
+- Helps prevent shared/default password reuse
+- Occurs automatically on login after previous step<br>
 <br>
-<img src="https://github.com/user-attachments/assets/e1dd18f9-69d9-4a71-bf69-1b1ed9a61583" width="1000"><br>
+<img src="https://github.com/user-attachments/assets/601986f1-132b-4803-9746-0629490e2277" width="1000"><br>
+
+<hr style="border: 0.15px solid rgba(0, 0, 0, 0.05);">
+
+### Step 6: Login Restored and Issue Resolved
+User (Bucky Barnes) is now successfully able to log in. Account is no longer locked and regular access is restored.<br>
 <br>
+- Account access successfully restored
+- Steps followed to reset and unlock user properly
+- Verified login success after password reset<br>
+<br>
+<img src="https://github.com/user-attachments/assets/e8aecc5b-17f6-4b82-81b2-dbc91ec3ebcd" width="1000"><br>
+
